@@ -1,0 +1,123 @@
+@model Feedback
+@{ ViewData["Title"] = "Liên hệ"; }
+
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-extrabold text-text-main mb-2 tracking-tight">📞 Trang Liên hệ – Du ký</h1>
+    <p class="text-text-muted text-sm mb-12 uppercase tracking-widest font-bold">Liên hệ với Du ký</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+        <!-- Info -->
+        <div class="space-y-8">
+            <div>
+                <h2 class="text-xl font-bold text-text-main mb-4">Chào mừng bạn đến với cửa hàng tiện lợi Du ký!</h2>
+                <p class="text-sm text-text-muted leading-relaxed">
+                    Chúng tôi luôn sẵn sàng lắng nghe ý kiến, góp ý và hỗ trợ bạn trong quá trình mua sắm.
+                </p>
+            </div>
+            <div class="space-y-4">
+                @{
+                    var infos = new[]
+                    {
+                        ("location_on", "📍 Địa chỉ",    "123 Nguyễn Văn A, Quận 1, TP.HCM"),
+                        ("call",        "📞 Điện thoại", "0123 456 789"),
+                        ("mail",        "📧 Email",       "dukyshop@gmail.com"),
+                        ("schedule",    "🕒 Giờ mở cửa", "7:00 – 22:00 (Thứ 2 – Chủ nhật)"),
+                    };
+                }
+                @foreach (var (icon, label, value) in infos)
+                {
+                    <div class="flex items-start gap-4 p-4 bg-white rounded-xl border border-border-color shadow-sm">
+                        <span class="material-symbols-outlined text-accent">@icon</span>
+                        <div>
+                            <p class="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">@label</p>
+                            <p class="text-xs font-bold text-text-main">@value</p>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="pt-4">
+                <p class="text-accent font-bold italic text-sm">💚 Du ký – Tiện lợi mỗi ngày, đồng hành cùng bạn!</p>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="bg-white p-8 rounded-2xl border border-border-color shadow-xl">
+            <h2 class="text-lg font-bold text-text-main mb-2">Gửi phản hồi cho chúng tôi</h2>
+            <p class="text-xs text-text-muted mb-6">Nếu bạn có bất kỳ câu hỏi, góp ý hoặc cần hỗ trợ, vui lòng để lại thông tin bên dưới.</p>
+
+            <form asp-controller="Contact" asp-action="Index" method="post" class="space-y-4">
+                @Html.AntiForgeryToken()
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest ml-1">Họ và tên</label>
+                    <input asp-for="Name" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-xs outline-none focus:ring-1 focus:ring-accent transition-all" />
+                    <span asp-validation-for="Name" class="text-xs text-red-500"></span>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest ml-1">Email</label>
+                    <input asp-for="Email" type="email" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-xs outline-none focus:ring-1 focus:ring-accent transition-all" />
+                    <span asp-validation-for="Email" class="text-xs text-red-500"></span>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest ml-1">Nội dung</label>
+                    <textarea asp-for="Content" rows="4" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-xs outline-none focus:ring-1 focus:ring-accent transition-all resize-none"></textarea>
+                    <span asp-validation-for="Content" class="text-xs text-red-500"></span>
+                </div>
+                <button type="submit" class="w-full bg-accent text-white py-3 rounded-xl font-bold text-xs shadow-lg hover:bg-accent-hover active:scale-95 transition-all uppercase tracking-widest">
+                    Gửi lời nhắn
+                </button>
+            </form>
+        </div>
+    </div>
+
+    @if (ViewBag.CurrentUser != null)
+    {
+        var myFeedbacks = (List<Feedback>)ViewBag.MyFeedbacks;
+        <div class="mt-12">
+            <h2 class="text-lg font-bold text-text-main mb-6">Phản hồi của bạn</h2>
+            @if (myFeedbacks.Any())
+            {
+                <div class="space-y-4">
+                    @foreach (var f in myFeedbacks)
+                    {
+                        <div class="bg-white rounded-xl border border-border-color p-6 shadow-sm">
+                            <div class="flex items-center justify-between gap-3 mb-3">
+                                <span class="text-[10px] text-text-muted font-bold uppercase tracking-widest">@f.Date.ToString("dd/MM/yyyy HH:mm")</span>
+                                @if (f.Status == "Đã trả lời")
+                                {
+                                    <span class="px-2 py-1 rounded-lg bg-success-main/10 text-success-main text-[9px] font-bold uppercase tracking-widest">Đã trả lời</span>
+                                }
+                                else
+                                {
+                                    <span class="px-2 py-1 rounded-lg bg-warning-main/10 text-warning-main text-[9px] font-bold uppercase tracking-widest">Chưa xử lý</span>
+                                }
+                            </div>
+                            <p class="text-sm text-text-main leading-relaxed mb-3">@f.Content</p>
+
+                            @if (!string.IsNullOrEmpty(f.AdminReply))
+                            {
+                                <div class="bg-bg-main rounded-lg p-4 border-l-4 border-accent mt-3">
+                                    <p class="text-[10px] font-bold text-accent uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-sm">support_agent</span> Phản hồi từ Du ký
+                                    </p>
+                                    <p class="text-sm text-text-main leading-relaxed">@f.AdminReply</p>
+                                    @if (f.RepliedAt != null)
+                                    {
+                                        <p class="text-[10px] text-text-muted mt-2">@f.RepliedAt.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-xs text-text-muted">Bạn chưa gửi phản hồi nào.</p>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

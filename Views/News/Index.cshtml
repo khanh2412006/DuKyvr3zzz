@@ -1,0 +1,40 @@
+@model List<Article>
+@{ ViewData["Title"] = "Tin tức"; }
+
+<h1 class="text-2xl font-bold text-text-main mb-8">Tin tức & Bài viết</h1>
+
+@if (Model.Any())
+{
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        @foreach (var article in Model)
+        {
+            <div class="group bg-white rounded-xl border border-border-color overflow-hidden hover:shadow-lg transition-all flex flex-col cursor-pointer"
+                 onclick="window.location='/News/Details/@article.Id'">
+                <div class="relative h-48 bg-bg-main overflow-hidden">
+                    <img src="@article.Image" alt="@article.Title"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                         onerror="this.src='/images/placeholder.png'" />
+                </div>
+                <div class="p-5 flex flex-col flex-grow">
+                    <span class="inline-block px-2 py-0.5 rounded bg-accent/10 text-accent text-[9px] font-bold uppercase tracking-widest mb-2 w-max">@article.Category</span>
+                    <h3 class="font-bold text-sm text-text-main mb-2 line-clamp-2">@article.Title</h3>
+                    <p class="text-xs text-text-muted line-clamp-2 flex-grow">@Html.Raw(article.Content.Length > 120 ? article.Content.Substring(0, 120) + "..." : article.Content)</p>
+                    <div class="mt-4 flex justify-between items-center">
+                        <span class="text-[10px] text-text-muted">@article.CreatedAt.ToString("dd/MM/yyyy")</span>
+                        <a asp-controller="News" asp-action="Details" asp-route-id="@article.Id"
+                           class="text-xs font-bold text-accent hover:underline flex items-center gap-1">
+                            Đọc thêm <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="text-center py-20 bg-white rounded-xl border-2 border-dashed border-border-color">
+        <span class="material-symbols-outlined text-4xl text-text-muted/30 mb-4 block">feed</span>
+        <p class="text-text-muted font-bold text-sm">Chưa có bài viết nào.</p>
+    </div>
+}

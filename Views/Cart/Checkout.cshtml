@@ -1,0 +1,104 @@
+@model CheckoutViewModel
+@{ ViewData["Title"] = "Đặt hàng"; }
+
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold text-text-main mb-8">Xác nhận đơn hàng</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Form -->
+        <div class="bg-white rounded-2xl border border-border-color p-8 shadow-sm">
+            <h2 class="text-lg font-bold text-text-main mb-6">Thông tin giao hàng</h2>
+            <form asp-controller="Cart" asp-action="Checkout" method="post" class="space-y-5">
+                @Html.AntiForgeryToken()
+                <div class="space-y-1.5">
+                    <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest ml-1">Họ và tên</label>
+                    <input asp-for="Name" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent transition-all" />
+                    <span asp-validation-for="Name" class="text-xs text-red-500"></span>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest ml-1">Số điện thoại</label>
+                    <input asp-for="Phone" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent transition-all" />
+                    <span asp-validation-for="Phone" class="text-xs text-red-500"></span>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest ml-1">Địa chỉ giao hàng</label>
+                    <textarea asp-for="Address" rows="3" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent transition-all resize-none"></textarea>
+                    <span asp-validation-for="Address" class="text-xs text-red-500"></span>
+                </div>
+                <button type="submit" class="w-full bg-accent text-white py-3 rounded-xl font-bold text-xs shadow-lg hover:bg-accent-hover active:scale-95 transition-all uppercase tracking-widest mt-4">
+                    Xác nhận đặt hàng
+                </button>
+            </form>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="bg-white rounded-2xl border border-border-color p-8 shadow-sm h-fit">
+            <h2 class="text-lg font-bold text-text-main mb-6">Chi tiết đơn hàng</h2>
+            <div class="space-y-4 mb-6">
+                @foreach (var item in Model.CartItems)
+                {
+                    <div class="flex justify-between items-center gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 bg-bg-main rounded-lg overflow-hidden border border-border-color shrink-0">
+                                <img src="@item.Image" alt="@item.Name" class="w-full h-full object-cover"
+                                     onerror="this.src='/images/placeholder.png'" />
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-text-main truncate">@item.Name</p>
+                                <p class="text-[10px] text-text-muted">x@item.Quantity · @item.Price.ToString("N0") ₫</p>
+                            </div>
+                        </div>
+                        <p class="text-xs font-bold shrink-0">@item.Subtotal.ToString("N0") ₫</p>
+                    </div>
+                }
+            </div>
+
+            <!-- Voucher -->
+            <div class="border-t border-border-color pt-4 mb-4">
+                @if (!string.IsNullOrEmpty(Model.VoucherCode))
+                {
+                    <div class="flex items-center justify-between bg-success-main/10 text-success-main rounded-lg px-3 py-2 mb-2">
+                        <span class="text-xs font-bold flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-sm">local_offer</span> @Model.VoucherCode
+                        </span>
+                        <form asp-controller="Cart" asp-action="RemoveVoucher" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="text-[10px] font-bold uppercase underline">Gỡ mã</button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <form asp-controller="Cart" asp-action="ApplyVoucher" method="post" class="flex gap-2 mb-2">
+                        @Html.AntiForgeryToken()
+                        <input type="text" name="voucherCode" placeholder="Nhập mã giảm giá"
+                               class="flex-grow bg-bg-main border border-border-color rounded-lg px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-accent" />
+                        <button type="submit" class="bg-text-main text-white px-4 py-2 rounded-lg font-bold text-[10px] uppercase tracking-widest shrink-0">Áp dụng</button>
+                    </form>
+                }
+            </div>
+
+            <div class="border-t border-border-color pt-4 space-y-2">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-text-muted">Tạm tính</span>
+                    <span class="font-bold text-text-main">@Model.Total.ToString("N0") ₫</span>
+                </div>
+                @if (Model.DiscountAmount > 0)
+                {
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-text-muted">Giảm giá</span>
+                        <span class="font-bold text-success-main">-@Model.DiscountAmount.ToString("N0") ₫</span>
+                    </div>
+                }
+                <div class="flex justify-between items-center pt-2 border-t border-border-color">
+                    <span class="font-bold text-text-main">Tổng thanh toán</span>
+                    <span class="text-2xl font-black text-accent">@Model.FinalTotal.ToString("N0") ₫</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

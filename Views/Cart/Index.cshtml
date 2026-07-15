@@ -1,0 +1,91 @@
+@model List<CartItem>
+@{ ViewData["Title"] = "Giỏ hàng"; }
+
+@{
+    var total = Model.Sum(c => c.Subtotal);
+}
+
+<h1 class="text-2xl font-bold text-text-main mb-8">Giỏ hàng của bạn</h1>
+
+@if (Model.Any())
+{
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Cart Items -->
+        <div class="lg:col-span-2 space-y-4">
+            @foreach (var item in Model)
+            {
+                <div class="bg-white rounded-xl border border-border-color p-4 flex items-center gap-4">
+                    <div class="w-20 h-20 rounded-xl bg-bg-main overflow-hidden border border-border-color shrink-0">
+                        <img src="@item.Image" alt="@item.Name" class="w-full h-full object-cover"
+                             onerror="this.src='/images/placeholder.png'" />
+                    </div>
+                    <div class="flex-grow min-w-0">
+                        <h3 class="font-bold text-sm text-text-main truncate">@item.Name</h3>
+                        <p class="text-xs text-text-muted">@item.Price.ToString("N0") ₫ / cái</p>
+                    </div>
+                    <!-- Quantity controls -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <form asp-controller="Cart" asp-action="Update" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <input type="hidden" name="delta" value="-1" />
+                            <button type="submit" class="w-8 h-8 rounded-lg border border-border-color flex items-center justify-center hover:bg-bg-main transition-colors text-text-muted font-bold">−</button>
+                        </form>
+                        <span class="w-8 text-center font-bold text-sm">@item.Quantity</span>
+                        <form asp-controller="Cart" asp-action="Update" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <input type="hidden" name="delta" value="1" />
+                            <button type="submit" class="w-8 h-8 rounded-lg border border-border-color flex items-center justify-center hover:bg-bg-main transition-colors text-accent font-bold">+</button>
+                        </form>
+                    </div>
+                    <div class="text-right shrink-0 min-w-[80px]">
+                        <p class="font-extrabold text-sm text-accent">@item.Subtotal.ToString("N0") ₫</p>
+                    </div>
+                    <form asp-controller="Cart" asp-action="Remove" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@item.ProductId" />
+                        <button type="submit" class="text-text-muted hover:text-danger-main transition-colors ml-2">
+                            <span class="material-symbols-outlined text-base">delete</span>
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+
+        <!-- Summary -->
+        <div class="bg-white rounded-xl border border-border-color p-6 h-fit">
+            <h2 class="text-lg font-bold text-text-main mb-6">Tổng đơn hàng</h2>
+            <div class="space-y-3 mb-6">
+                @foreach (var item in Model)
+                {
+                    <div class="flex justify-between text-xs text-text-muted">
+                        <span class="truncate pr-2">@item.Name × @item.Quantity</span>
+                        <span class="shrink-0">@item.Subtotal.ToString("N0") ₫</span>
+                    </div>
+                }
+            </div>
+            <div class="border-t border-border-color pt-4 mb-6">
+                <div class="flex justify-between items-center">
+                    <span class="font-bold text-text-main">Tổng cộng</span>
+                    <span class="text-xl font-extrabold text-accent">@total.ToString("N0") ₫</span>
+                </div>
+            </div>
+            <a asp-controller="Cart" asp-action="Checkout"
+               class="block w-full bg-accent text-white py-3 rounded-xl font-bold text-xs shadow-lg hover:bg-accent-hover transition-all text-center uppercase tracking-widest">
+                Tiến hành đặt hàng
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="text-center py-20 bg-white rounded-xl border-2 border-dashed border-border-color">
+        <span class="material-symbols-outlined text-4xl text-text-muted/30 mb-4 block">shopping_cart</span>
+        <p class="text-text-muted font-bold text-sm mb-4">Giỏ hàng đang trống</p>
+        <a asp-controller="Products" asp-action="Index"
+           class="bg-accent text-white px-6 py-2 rounded-lg text-xs font-bold shadow-md hover:bg-accent-hover transition-all inline-block">
+            Mua sắm ngay
+        </a>
+    </div>
+}

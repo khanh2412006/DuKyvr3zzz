@@ -1,0 +1,72 @@
+@model List<ForumPost>
+@{ ViewData["Title"] = "Diễn đàn"; }
+
+<header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+    <h1 class="text-2xl font-bold text-text-main">Diễn đàn</h1>
+    @if (ViewBag.CurrentUser != null)
+    {
+        <a asp-controller="Forum" asp-action="Create"
+           class="bg-accent text-white px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-widest shadow-sm hover:bg-accent-hover transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">add</span> Đăng bài mới
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Account" asp-action="Login"
+           class="bg-accent text-white px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-widest shadow-sm hover:bg-accent-hover transition-all">
+            Đăng nhập để đăng bài
+        </a>
+    }
+</header>
+
+@if (Model.Any())
+{
+    <div class="space-y-4">
+        @foreach (var post in Model)
+        {
+            <a asp-controller="Forum" asp-action="Details" asp-route-id="@post.Id"
+               class="block bg-white rounded-xl border border-border-color p-6 hover:shadow-md transition-all">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="min-w-0 flex-grow">
+                        <div class="flex items-center gap-2 mb-2 flex-wrap">
+                            @if (post.IsPinned)
+                            {
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-warning-main/10 text-warning-main text-[9px] font-bold uppercase tracking-widest">
+                                    <span class="material-symbols-outlined text-xs">push_pin</span> Ghim
+                                </span>
+                            }
+                            @if (post.IsLocked)
+                            {
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-bg-main text-text-muted text-[9px] font-bold uppercase tracking-widest">
+                                    <span class="material-symbols-outlined text-xs">lock</span> Đã khóa
+                                </span>
+                            }
+                        </div>
+                        <h2 class="font-bold text-text-main text-base mb-1 line-clamp-1">@post.Title</h2>
+                        <p class="text-xs text-text-muted line-clamp-2 mb-3">@post.Content</p>
+                        <div class="flex items-center gap-3 text-[10px] text-text-muted uppercase tracking-widest font-bold">
+                            <span>@(post.User?.Username ?? "Ẩn danh")</span>
+                            <span>·</span>
+                            <span>@post.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end gap-2 shrink-0 text-text-muted">
+                        <span class="flex items-center gap-1 text-xs font-bold">
+                            <span class="material-symbols-outlined text-sm">favorite</span> @post.Likes.Count
+                        </span>
+                        <span class="flex items-center gap-1 text-xs font-bold">
+                            <span class="material-symbols-outlined text-sm">chat_bubble</span> @post.Comments.Count
+                        </span>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+}
+else
+{
+    <div class="text-center py-20 bg-white rounded-xl border-2 border-dashed border-border-color">
+        <span class="material-symbols-outlined text-4xl text-text-muted/30 mb-4 block">forum</span>
+        <p class="text-text-muted font-bold text-sm">Chưa có bài viết nào. Hãy là người đầu tiên đăng bài!</p>
+    </div>
+}

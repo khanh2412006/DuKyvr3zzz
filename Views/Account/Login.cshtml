@@ -1,0 +1,29 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Đăng nhập"; Layout = "_Layout"; }
+
+<div class="max-w-sm mx-auto mt-8 bg-white rounded-2xl border border-border-color p-8 shadow-xl">
+    <div class="text-center mb-8">
+        <h2 class="text-xl font-bold text-text-main">Chào mừng trở lại</h2>
+        <p class="text-[10px] text-text-muted uppercase tracking-widest mt-1">Đăng nhập vào hệ thống Du ký</p>
+    </div>
+    <form asp-action="Login" method="post" class="space-y-5">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-red-500 text-xs bg-red-50 p-3 rounded-lg"></div>
+
+        <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest ml-1">Tên đăng nhập</label>
+            <input asp-for="Username" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent transition-all" />
+        </div>
+        <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest ml-1">Mật khẩu</label>
+            <input asp-for="Password" type="password" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent transition-all" />
+        </div>
+        <button type="submit" class="w-full bg-accent text-white py-3 rounded-xl font-bold text-xs shadow-lg hover:bg-accent-hover active:scale-95 transition-all mt-4 uppercase tracking-widest">
+            Đăng nhập
+        </button>
+        <p class="text-center text-xs text-text-muted">
+            Chưa có tài khoản?
+            <a asp-action="Register" class="text-accent font-bold hover:underline">Đăng ký ngay</a>
+        </p>
+    </form>
+</div>

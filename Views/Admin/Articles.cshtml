@@ -1,0 +1,54 @@
+@model List<Article>
+@{ ViewData["Title"] = "Quản lý tin tức"; Layout = "_AdminLayout"; }
+
+<div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+    <h2 class="font-bold text-text-main">Bài viết (@Model.Count)</h2>
+    <a asp-action="CreateArticle" class="bg-accent text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-accent-hover transition-colors flex items-center gap-2">
+        <span class="material-symbols-outlined text-sm">add</span> Thêm bài viết
+    </a>
+</div>
+
+<div class="bg-white rounded-xl border border-border-color overflow-hidden">
+    <div class="overflow-x-auto">
+    <table class="w-full text-sm min-w-[640px]">
+        <thead class="bg-bg-main text-[10px] uppercase tracking-widest text-text-muted">
+            <tr>
+                <th class="px-4 py-3 text-left">Ảnh</th>
+                <th class="px-4 py-3 text-left">Tiêu đề</th>
+                <th class="px-4 py-3 text-left">Danh mục</th>
+                <th class="px-4 py-3 text-left">Ngày tạo</th>
+                <th class="px-4 py-3 text-center">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-border-color">
+            @foreach (var a in Model)
+            {
+                <tr class="hover:bg-bg-main/50">
+                    <td class="px-4 py-3">
+                        <div class="w-10 h-10 rounded-lg overflow-hidden bg-bg-main border border-border-color">
+                            <img src="@a.Image" alt="@a.Title" class="w-full h-full object-cover" onerror="this.src='/images/placeholder.png'" />
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 font-bold max-w-xs truncate">@a.Title</td>
+                    <td class="px-4 py-3 text-text-muted text-xs">@a.Category</td>
+                    <td class="px-4 py-3 text-text-muted text-xs">@a.CreatedAt.ToString("dd/MM/yyyy")</td>
+                    <td class="px-4 py-3 text-center">
+                        <div class="flex items-center justify-center gap-2">
+                            <a asp-action="EditArticle" asp-route-id="@a.Id" class="bg-blue-50 text-blue-600 p-1.5 rounded-lg hover:bg-blue-100">
+                                <span class="material-symbols-outlined text-sm">edit</span>
+                            </a>
+                            <form asp-action="DeleteArticle" method="post" onsubmit="return confirm('Xóa bài viết này?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@a.Id" />
+                                <button type="submit" class="bg-red-50 text-red-500 p-1.5 rounded-lg hover:bg-red-100">
+                                    <span class="material-symbols-outlined text-sm">delete</span>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+</div>

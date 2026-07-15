@@ -1,0 +1,192 @@
+@model ForumPost
+@{
+    ViewData["Title"] = Model.Title;
+    var currentUser = ViewBag.CurrentUser as User;
+    bool hasLiked = ViewBag.HasLiked;
+    var topLevelComments = Model.Comments.Where(c => c.ParentCommentId == null).OrderBy(c => c.CreatedAt).ToList();
+    var repliesLookup = Model.Comments.Where(c => c.ParentCommentId != null).ToLookup(c => c.ParentCommentId);
+}
+
+<a asp-controller="Forum" asp-action="Index"
+   class="flex items-center gap-1 text-xs font-bold text-text-muted hover:text-accent mb-6 transition-colors">
+    <span class="material-symbols-outlined text-sm">arrow_back</span> Quay lại diễn đàn
+</a>
+
+<div class="bg-white rounded-xl border border-border-color p-6 sm:p-8 mb-6">
+    <div class="flex items-center gap-2 mb-3 flex-wrap">
+        @if (Model.IsPinned)
+        {
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-warning-main/10 text-warning-main text-[9px] font-bold uppercase tracking-widest">
+                <span class="material-symbols-outlined text-xs">push_pin</span> Ghim
+            </span>
+        }
+        @if (Model.IsLocked)
+        {
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-bg-main text-text-muted text-[9px] font-bold uppercase tracking-widest">
+                <span class="material-symbols-outlined text-xs">lock</span> Đã khóa — không thể bình luận
+            </span>
+        }
+    </div>
+
+    <h1 class="text-2xl font-extrabold text-text-main mb-3 leading-tight">@Model.Title</h1>
+
+    <div class="flex items-center gap-3 text-[10px] text-text-muted uppercase tracking-widest font-bold mb-6">
+        <span>@(Model.User?.Username ?? "Ẩn danh")</span>
+        <span>·</span>
+        <span>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+        @if (Model.UpdatedAt != null)
+        {
+            <span>· đã chỉnh sửa</span>
+        }
+    </div>
+
+    <div class="text-sm text-text-main leading-relaxed whitespace-pre-line mb-6">@Model.Content</div>
+
+    <div class="flex items-center gap-3 pt-4 border-t border-border-color">
+        <form asp-controller="Forum" asp-action="ToggleLike" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="postId" value="@Model.Id" />
+            <button type="submit" @(currentUser == null ? "disabled" : "")
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all @(hasLiked ? "bg-accent text-white" : "bg-bg-main text-text-muted hover:bg-border-color") disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' @(hasLiked ? 1 : 0);">favorite</span>
+                @Model.Likes.Count Thích
+            </button>
+        </form>
+
+        @if (currentUser != null && Model.UserId == currentUser.Id)
+        {
+            <a asp-controller="Forum" asp-action="Edit" asp-route-id="@Model.Id"
+               class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-bg-main text-text-muted hover:bg-border-color transition-all">
+                <span class="material-symbols-outlined text-sm">edit</span> Sửa
+            </a>
+            <form asp-controller="Forum" asp-action="Delete" method="post"
+                  onsubmit="return confirm('Xóa bài viết này?')">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-400 hover:bg-red-100 hover:text-red-600 transition-all">
+                    <span class="material-symbols-outlined text-sm">delete</span> Xóa
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="bg-white rounded-xl border border-border-color p-6 sm:p-8">
+    <h2 class="text-lg font-bold text-text-main mb-6">Bình luận (@Model.Comments.Count)</h2>
+
+    @if (Model.IsLocked)
+    {
+        <div class="mb-6 px-4 py-3 bg-bg-main rounded-lg text-xs text-text-muted">Bài viết đã bị khóa, không thể bình luận thêm.</div>
+    }
+    else if (currentUser == null)
+    {
+        <div class="mb-6 px-4 py-3 bg-bg-main rounded-lg text-xs text-text-muted">
+            <a asp-controller="Account" asp-action="Login" class="text-accent font-bold">Đăng nhập</a> để bình luận.
+        </div>
+    }
+    else
+    {
+        <form asp-controller="Forum" asp-action="AddComment" method="post" class="mb-8 space-y-3">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="postId" value="@Model.Id" />
+            <textarea name="content" rows="3" required maxlength="1000"
+                      class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent"
+                      placeholder="Viết bình luận của bạn..."></textarea>
+            <button type="submit" class="bg-accent text-white px-5 py-2.5 rounded-lg font-bold text-xs uppercase tracking-widest shadow-sm hover:bg-accent-hover transition-all">
+                Gửi bình luận
+            </button>
+        </form>
+    }
+
+    @if (topLevelComments.Any())
+    {
+        <div class="space-y-6">
+            @foreach (var c in topLevelComments)
+            {
+                <div>
+                    <div class="flex gap-3">
+                        <div class="w-8 h-8 rounded-full bg-accent/10 text-accent flex items-center justify-center font-bold text-xs shrink-0">
+                            @(c.User?.Username.Substring(0, Math.Min(2, c.User.Username.Length)).ToUpper() ?? "??")
+                        </div>
+                        <div class="flex-grow min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-bold text-xs text-text-main">@(c.User?.Username ?? "Người dùng")</span>
+                                <span class="text-[10px] text-text-muted">@c.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+                            <p class="text-sm text-text-main mt-1 leading-relaxed">@c.Content</p>
+                            <div class="flex items-center gap-3 mt-2">
+                                @if (currentUser != null && !Model.IsLocked)
+                                {
+                                    <button type="button" onclick="document.getElementById('reply-form-@c.Id').classList.toggle('hidden')"
+                                            class="text-[10px] font-bold text-text-muted hover:text-accent uppercase tracking-widest">
+                                        Trả lời
+                                    </button>
+                                }
+                                @if (currentUser != null && c.UserId == currentUser.Id)
+                                {
+                                    <form asp-controller="Forum" asp-action="DeleteComment" method="post"
+                                          onsubmit="return confirm('Xóa bình luận này?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@c.Id" />
+                                        <input type="hidden" name="postId" value="@Model.Id" />
+                                        <button type="submit" class="text-[10px] font-bold text-red-400 hover:text-red-600 uppercase tracking-widest">Xóa</button>
+                                    </form>
+                                }
+                            </div>
+
+                            @if (currentUser != null && !Model.IsLocked)
+                            {
+                                <form id="reply-form-@c.Id" asp-controller="Forum" asp-action="AddComment" method="post" class="hidden mt-3 space-y-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="postId" value="@Model.Id" />
+                                    <input type="hidden" name="parentCommentId" value="@c.Id" />
+                                    <textarea name="content" rows="2" required maxlength="1000"
+                                              class="w-full bg-bg-main border border-border-color rounded-lg px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-accent"
+                                              placeholder="Trả lời @(c.User?.Username)..."></textarea>
+                                    <button type="submit" class="bg-accent text-white px-4 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-widest hover:bg-accent-hover transition-all">
+                                        Gửi trả lời
+                                    </button>
+                                </form>
+                            }
+
+                            @if (repliesLookup[c.Id].Any())
+                            {
+                                <div class="mt-4 ml-4 pl-4 border-l-2 border-border-color space-y-4">
+                                    @foreach (var r in repliesLookup[c.Id].OrderBy(x => x.CreatedAt))
+                                    {
+                                        <div class="flex gap-3">
+                                            <div class="w-7 h-7 rounded-full bg-accent/10 text-accent flex items-center justify-center font-bold text-[10px] shrink-0">
+                                                @(r.User?.Username.Substring(0, Math.Min(2, r.User.Username.Length)).ToUpper() ?? "??")
+                                            </div>
+                                            <div class="flex-grow min-w-0">
+                                                <div class="flex items-center gap-2 flex-wrap">
+                                                    <span class="font-bold text-xs text-text-main">@(r.User?.Username ?? "Người dùng")</span>
+                                                    <span class="text-[10px] text-text-muted">@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                                                </div>
+                                                <p class="text-sm text-text-main mt-1 leading-relaxed">@r.Content</p>
+                                                @if (currentUser != null && r.UserId == currentUser.Id)
+                                                {
+                                                    <form asp-controller="Forum" asp-action="DeleteComment" method="post"
+                                                          onsubmit="return confirm('Xóa bình luận này?')" class="mt-1">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@r.Id" />
+                                                        <input type="hidden" name="postId" value="@Model.Id" />
+                                                        <button type="submit" class="text-[10px] font-bold text-red-400 hover:text-red-600 uppercase tracking-widest">Xóa</button>
+                                                    </form>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-xs text-text-muted text-center py-6">Chưa có bình luận nào.</p>
+    }
+</div>

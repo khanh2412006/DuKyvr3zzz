@@ -1,0 +1,185 @@
+@model Product
+@{ ViewData["Title"] = Model.Name; }
+
+<a asp-controller="Products" asp-action="Index"
+   class="flex items-center gap-1 text-xs font-bold text-text-muted hover:text-accent mb-6 transition-colors">
+    <span class="material-symbols-outlined text-sm">arrow_back</span> Quay lại sản phẩm
+</a>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 bg-white rounded-xl border border-border-color p-6 sm:p-8">
+    <!-- Hình ảnh -->
+    <div class="rounded-xl overflow-hidden bg-bg-main flex items-center justify-center h-72 sm:h-96 border border-border-color">
+        <img src="@Model.Image" alt="@Model.Name"
+             class="w-full h-full object-cover"
+             onerror="this.src='/images/placeholder.png'" />
+    </div>
+
+    <!-- Thông tin -->
+    <div class="flex flex-col">
+        <span class="inline-block px-2 py-0.5 rounded bg-accent/10 text-accent text-[9px] font-bold uppercase tracking-widest mb-3 w-max">@Model.Type</span>
+        <h1 class="text-2xl font-extrabold text-text-main mb-3 leading-tight">@Model.Name</h1>
+
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-2xl font-extrabold text-accent">@Model.Price.ToString("N0") ₫</span>
+            @if (Model.IsInStock)
+            {
+                <span class="inline-flex items-center gap-1 text-xs font-bold text-success-main bg-success-main/10 px-2 py-1 rounded-lg">
+                    <span class="material-symbols-outlined text-sm">check_circle</span> Còn hàng (@Model.Stock)
+                </span>
+            }
+            else
+            {
+                <span class="inline-flex items-center gap-1 text-xs font-bold text-danger-main bg-danger-main/10 px-2 py-1 rounded-lg">
+                    <span class="material-symbols-outlined text-sm">cancel</span> Hết hàng
+                </span>
+            }
+        </div>
+
+        <div class="text-sm text-text-muted leading-relaxed mb-6 whitespace-pre-line">
+            @(string.IsNullOrWhiteSpace(Model.Description) ? "Chưa có mô tả cho sản phẩm này." : Model.Description)
+        </div>
+
+        <div class="mt-auto flex flex-col sm:flex-row gap-3 pt-4 border-t border-border-color">
+            <form asp-controller="Cart" asp-action="Add" method="post" class="flex-1">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="hidden" name="returnUrl" value="/Products/Details/@Model.Id" />
+                <button type="submit" @(Model.IsInStock ? "" : "disabled")
+                        class="w-full bg-white border-2 border-accent text-accent py-2.5 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-accent/5 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-base">add_shopping_cart</span> Thêm vào giỏ hàng
+                </button>
+            </form>
+            <form asp-controller="Cart" asp-action="Add" method="post" class="flex-1">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="hidden" name="returnUrl" value="/Cart/Checkout" />
+                <button type="submit" @(Model.IsInStock ? "" : "disabled")
+                        class="w-full bg-accent text-white py-2.5 rounded-lg font-bold text-xs uppercase tracking-widest shadow-md hover:bg-accent-hover transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-base">bolt</span> Mua ngay
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if (((List<Product>)ViewBag.RelatedProducts).Any())
+{
+    <div class="mt-10">
+        <h2 class="text-lg font-bold text-text-main mb-4">Sản phẩm liên quan</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            @foreach (var product in (List<Product>)ViewBag.RelatedProducts)
+            {
+                <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id"
+                   class="group bg-white rounded-xl border border-border-color overflow-hidden hover:shadow-lg transition-all flex flex-col">
+                    <div class="relative h-48 bg-bg-main flex items-center justify-center overflow-hidden">
+                        <img src="@product.Image" alt="@product.Name"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                             onerror="this.src='/images/placeholder.png'" />
+                    </div>
+                    <div class="p-4 flex flex-col flex-grow">
+                        <span class="inline-block px-2 py-0.5 rounded bg-accent/10 text-accent text-[8px] font-bold uppercase tracking-widest mb-1.5 w-max">@product.Type</span>
+                        <h3 class="font-bold text-sm text-text-main mb-1 line-clamp-1">@product.Name</h3>
+                        <span class="mt-auto pt-3 text-sm font-extrabold text-accent">@product.Price.ToString("N0") ₫</span>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+}
+
+@{
+    var reviews = (List<ProductReview>)ViewBag.Reviews;
+    double avgRating = ViewBag.AverageRating;
+    int reviewCount = ViewBag.ReviewCount;
+    bool canReview = ViewBag.CanReview;
+}
+
+<div class="mt-10 bg-white rounded-xl border border-border-color p-6 sm:p-8">
+    <h2 class="text-lg font-bold text-text-main mb-1">Đánh giá & bình luận</h2>
+
+    <div class="flex items-center gap-3 mb-6">
+        <div class="flex items-center gap-0.5">
+            @for (int i = 1; i <= 5; i++)
+            {
+                <span class="material-symbols-outlined text-xl @(i <= Math.Round(avgRating) ? "text-warning-main" : "text-border-color")" style="font-variation-settings: 'FILL' 1;">star</span>
+            }
+        </div>
+        <span class="text-sm font-bold text-text-main">@avgRating.ToString("0.0")/5</span>
+        <span class="text-xs text-text-muted">(@reviewCount lượt đánh giá)</span>
+    </div>
+
+    @if (ViewBag.CurrentUser == null)
+    {
+        <div class="mb-6 px-4 py-3 bg-bg-main rounded-lg text-xs text-text-muted">
+            <a asp-controller="Account" asp-action="Login" class="text-accent font-bold">Đăng nhập</a> để viết đánh giá cho sản phẩm này.
+        </div>
+    }
+    else if (canReview)
+    {
+        <form asp-controller="Products" asp-action="AddReview" method="post" class="mb-8 space-y-3 border-b border-border-color pb-6">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="productId" value="@Model.Id" />
+
+            <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Chọn số sao</label>
+                <div class="flex gap-4" dir="rtl">
+                    @for (int i = 5; i >= 1; i--)
+                    {
+                        <label class="cursor-pointer">
+                            <input type="radio" name="rating" value="@i" class="peer hidden" required />
+                            <span class="material-symbols-outlined text-2xl text-border-color peer-checked:text-warning-main hover:text-warning-main transition-colors" style="font-variation-settings: 'FILL' 1;">star</span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Bình luận của bạn</label>
+                <textarea name="comment" rows="3" required maxlength="1000"
+                          class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent"
+                          placeholder="Chia sẻ cảm nhận của bạn về sản phẩm..."></textarea>
+            </div>
+
+            <button type="submit" class="bg-accent text-white px-5 py-2.5 rounded-lg font-bold text-xs uppercase tracking-widest shadow-sm hover:bg-accent-hover transition-all">
+                Gửi đánh giá
+            </button>
+        </form>
+    }
+    else
+    {
+        <div class="mb-6 px-4 py-3 bg-bg-main rounded-lg text-xs text-text-muted">
+            Bạn đã đánh giá sản phẩm này. Cảm ơn bạn!
+        </div>
+    }
+
+    @if (reviews.Any())
+    {
+        <div class="space-y-5">
+            @foreach (var r in reviews)
+            {
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 rounded-full bg-accent/10 text-accent flex items-center justify-center font-bold text-xs shrink-0">
+                        @(r.User?.Username.Substring(0, Math.Min(2, r.User.Username.Length)).ToUpper() ?? "??")
+                    </div>
+                    <div class="flex-grow min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-bold text-xs text-text-main">@(r.User?.Username ?? "Người dùng")</span>
+                            <div class="flex items-center">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <span class="material-symbols-outlined text-sm @(i <= r.Rating ? "text-warning-main" : "text-border-color")" style="font-variation-settings: 'FILL' 1;">star</span>
+                                }
+                            </div>
+                            <span class="text-[10px] text-text-muted">@r.CreatedAt.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <p class="text-sm text-text-main mt-1 leading-relaxed">@r.Comment</p>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-xs text-text-muted text-center py-6">Chưa có đánh giá nào cho sản phẩm này.</p>
+    }
+</div>

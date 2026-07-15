@@ -1,0 +1,69 @@
+@model Staff
+@{
+    var isEdit = Model.Id != 0;
+    ViewData["Title"] = isEdit ? "Sửa nhân viên" : "Thêm nhân viên";
+    Layout = "_AdminLayout";
+}
+
+<div class="max-w-xl mx-auto bg-white rounded-xl border border-border-color p-8 shadow-sm">
+    <h2 class="font-bold text-text-main mb-6">@ViewData["Title"]</h2>
+
+    <form asp-action="@(isEdit ? "EditStaff" : "CreateStaff")" method="post" class="space-y-5">
+        @Html.AntiForgeryToken()
+        @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+
+        <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Họ và tên</label>
+            <input asp-for="Name"
+                   class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent transition-all" />
+            <span asp-validation-for="Name" class="text-xs text-red-500"></span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Số điện thoại</label>
+                <input asp-for="Phone"
+                       class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent transition-all" />
+                <span asp-validation-for="Phone" class="text-xs text-red-500"></span>
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Chức vụ</label>
+                <input asp-for="Position"
+                       class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent transition-all"
+                       placeholder="Ví dụ: Pha chế, Quản lý..." />
+                <span asp-validation-for="Position" class="text-xs text-red-500"></span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Ca làm việc</label>
+                <select asp-for="Shift"
+                        class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent transition-all">
+                    <option value="07:30 - 12:00">07:30 – 12:00 (Sáng)</option>
+                    <option value="08:00 - 17:00">08:00 – 17:00 (Hành chính)</option>
+                    <option value="12:00 - 17:30">12:00 – 17:30 (Chiều)</option>
+                    <option value="13:00 - 22:00">13:00 – 22:00 (Chiều tối)</option>
+                    <option value="17:30 - 22:30">17:30 – 22:30 (Tối)</option>
+                </select>
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Lương (₫)</label>
+                <input asp-for="Salary" type="number" min="0" step="500000"
+                       class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent transition-all" />
+                <span asp-validation-for="Salary" class="text-xs text-red-500"></span>
+            </div>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+            <a asp-action="Staff"
+               class="flex-1 bg-bg-main text-text-main py-2.5 rounded-lg font-bold text-xs uppercase tracking-widest border border-border-color text-center">
+                Hủy
+            </a>
+            <button type="submit"
+                    class="flex-1 bg-accent text-white py-2.5 rounded-lg font-bold text-xs shadow-md hover:bg-accent-hover transition-all uppercase tracking-widest">
+                @(isEdit ? "Lưu thay đổi" : "Thêm nhân viên")
+            </button>
+        </div>
+    </form>
+</div>

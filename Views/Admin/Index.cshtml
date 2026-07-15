@@ -1,0 +1,141 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; Layout = "_AdminLayout"; }
+
+<!-- Stats cards -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    @{
+        var cards = new[]
+        {
+            ("Sản phẩm",    Model.TotalProducts.ToString(),                 "inventory_2",    "bg-blue-500"),
+            ("Đơn hàng",    Model.TotalOrders.ToString(),                   "receipt_long",   "bg-green-500"),
+            ("Người dùng",  Model.TotalUsers.ToString(),                    "group",          "bg-purple-500"),
+            ("Doanh thu",   Model.TotalRevenue.ToString("N0") + " ₫",      "payments",       "bg-amber-500"),
+        };
+    }
+    @foreach (var (label, val, icon, color) in cards)
+    {
+        <div class="bg-white rounded-xl border border-border-color p-6 flex items-center gap-4">
+            <div class="w-12 h-12 @color rounded-xl flex items-center justify-center text-white shrink-0">
+                <span class="material-symbols-outlined">@icon</span>
+            </div>
+            <div>
+                <p class="text-[10px] font-bold text-text-muted uppercase tracking-widest">@label</p>
+                <p class="text-xl font-extrabold text-text-main">@val</p>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Revenue Chart -->
+<div class="bg-white rounded-xl border border-border-color overflow-hidden mb-8">
+    <div class="p-6 border-b border-border-color flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-bold text-text-main">Thống kê doanh thu theo tháng</h2>
+        @if (Model.AvailableYears.Count > 1)
+        {
+            <form method="get" asp-action="Index" class="flex items-center gap-2">
+                <label for="year" class="text-xs font-medium text-text-muted">Năm:</label>
+                <select id="year" name="year" onchange="this.form.submit()"
+                        class="text-sm border border-border-color rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent/40">
+                    @foreach (var y in Model.AvailableYears)
+                    {
+                        <option value="@y" selected="@(y == Model.SelectedYear ? "selected" : null)">@y</option>
+                    }
+                </select>
+            </form>
+        }
+    </div>
+    <div class="p-6">
+        <div class="relative h-72">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="bg-white rounded-xl border border-border-color overflow-hidden">
+    <div class="p-6 border-b border-border-color">
+        <h2 class="font-bold text-text-main">Đơn hàng gần đây</h2>
+    </div>
+    <div class="overflow-x-auto">
+    <table class="w-full text-sm min-w-[560px]">
+        <thead class="bg-bg-main text-[10px] uppercase tracking-widest text-text-muted">
+            <tr>
+                <th class="px-6 py-3 text-left">Mã đơn</th>
+                <th class="px-6 py-3 text-left">Khách hàng</th>
+                <th class="px-6 py-3 text-left">Ngày đặt</th>
+                <th class="px-6 py-3 text-right">Tổng</th>
+                <th class="px-6 py-3 text-center">Trạng thái</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-border-color">
+            @foreach (var o in Model.RecentOrders)
+            {
+                <tr class="hover:bg-bg-main/50 transition-colors">
+                    <td class="px-6 py-4 font-bold text-accent">#@o.Id</td>
+                    <td class="px-6 py-4">@o.Name</td>
+                    <td class="px-6 py-4 text-text-muted text-xs">@o.Date.ToString("dd/MM/yyyy")</td>
+                    <td class="px-6 py-4 text-right font-bold">@o.Total.ToString("N0") ₫</td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="px-2 py-1 rounded-full text-[9px] font-bold bg-blue-100 text-blue-800">@o.Status</span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            var labels = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12"];
+            var data = @Json.Serialize(Model.MonthlyRevenue);
+
+            var ctx = document.getElementById('revenueChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Doanh thu (₫) - Năm @Model.SelectedYear',
+                        data: data,
+                        backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        maxBarThickness: 40
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return new Intl.NumberFormat('vi-VN').format(context.parsed.y) + ' ₫';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function (value) {
+                                    return new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(value);
+                                }
+                            },
+                            grid: { color: '#e5e7eb' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,99 @@
+@model Product
+@{ 
+    ViewData["Title"] = "Sửa sản phẩm"; 
+    Layout = "_AdminLayout"; 
+}
+
+<div class="max-w-xl mx-auto bg-white rounded-xl border border-border-color p-8 shadow-sm">
+    <h2 class="font-bold text-text-main mb-6">@ViewData["Title"]</h2>
+
+    <form asp-action="EditProduct" method="post" enctype="multipart/form-data" class="space-y-5">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Tên sản phẩm</label>
+            <input asp-for="Name" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent" />
+            <span asp-validation-for="Name" class="text-xs text-red-500"></span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Giá (₫)</label>
+                <input asp-for="Price" type="number" min="0" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent" />
+                <span asp-validation-for="Price" class="text-xs text-red-500"></span>
+            </div>
+            <div class="space-y-1.5">
+                <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Loại</label>
+                <select asp-for="Type" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent">
+                    <option value="Đồ ăn">Đồ ăn</option>
+                    <option value="Đồ uống">Đồ uống</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Số lượng tồn kho</label>
+            <input asp-for="Stock" type="number" min="0" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent" />
+            <span asp-validation-for="Stock" class="text-xs text-red-500"></span>
+        </div>
+
+        <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Mô tả chi tiết</label>
+            <textarea asp-for="Description" rows="4" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent"></textarea>
+        </div>
+
+        <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Ảnh sản phẩm</label>
+
+            @if (!string.IsNullOrEmpty(Model.Image))
+            {
+                <div class="mb-2">
+                    <p class="text-[10px] text-text-muted mb-1">Ảnh hiện tại:</p>
+                    <img id="previewImg" src="@Model.Image" alt="@Model.Name"
+                         class="h-24 rounded-lg border border-border-color object-cover"
+                         onerror="this.src='/images/placeholder.png'" />
+                </div>
+            }
+            else
+            {
+                <div class="mb-2 hidden">
+                    <p class="text-[10px] text-text-muted mb-1">Xem trước:</p>
+                    <img id="previewImg" src="#" alt="Xem trước ảnh"
+                         class="h-24 rounded-lg border border-border-color object-cover" />
+                </div>
+            }
+
+            <input type="file" name="ImageFile" accept=".jpg,.jpeg,.png,.webp"
+                   class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent"
+                   onchange="previewImage(this)" />
+            <p class="text-[10px] text-text-muted">Để trống nếu không muốn đổi ảnh. Định dạng: jpg, jpeg, png, webp</p>
+        </div>
+
+        <label class="flex items-center gap-3 cursor-pointer">
+            <input asp-for="Featured" type="checkbox" class="w-4 h-4 accent-accent" />
+            <span class="text-sm font-medium text-text-main">Sản phẩm nổi bật</span>
+        </label>
+
+        <div class="flex gap-3 pt-2">
+            <a asp-action="Products" class="flex-1 bg-bg-main text-text-main py-2.5 rounded-lg font-bold text-xs uppercase tracking-widest border border-border-color text-center">Hủy</a>
+            <button type="submit" class="flex-1 bg-accent text-white py-2.5 rounded-lg font-bold text-xs shadow-md hover:bg-accent-hover transition-all uppercase tracking-widest">
+                Lưu thay đổi
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function previewImage(input) {
+        var previewImg = document.getElementById('previewImg');
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                previewImg.src = e.target.result;
+                previewImg.parentElement.classList.remove('hidden');
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>

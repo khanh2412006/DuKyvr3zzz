@@ -1,0 +1,75 @@
+@model List<ForumPost>
+@{
+    ViewData["Title"] = "Quản lý diễn đàn";
+    Layout = "_AdminLayout";
+}
+
+<div class="flex justify-between items-center mb-6">
+    <h2 class="font-bold text-text-main">Bài viết diễn đàn (@Model.Count)</h2>
+</div>
+
+@if (Model.Any())
+{
+    <div class="space-y-4">
+        @foreach (var post in Model)
+        {
+            <div class="bg-white rounded-xl border border-border-color p-6 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 mb-1 flex-wrap">
+                            @if (post.IsPinned)
+                            {
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-warning-main/10 text-warning-main text-[9px] font-bold uppercase tracking-widest">
+                                    <span class="material-symbols-outlined text-xs">push_pin</span> Ghim
+                                </span>
+                            }
+                            @if (post.IsLocked)
+                            {
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-bg-main text-text-muted text-[9px] font-bold uppercase tracking-widest">
+                                    <span class="material-symbols-outlined text-xs">lock</span> Đã khóa
+                                </span>
+                            }
+                        </div>
+                        <a asp-controller="Forum" asp-action="Details" asp-route-id="@post.Id" target="_blank"
+                           class="font-bold text-text-main text-sm hover:text-accent line-clamp-1">@post.Title</a>
+                        <p class="text-[10px] text-text-muted mt-1">
+                            @(post.User?.Username ?? "—") · @post.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                            · @post.Comments.Count bình luận · @post.Likes.Count lượt thích
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-2 ml-auto shrink-0">
+                        <form asp-action="TogglePinPost" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@post.Id" />
+                            <button type="submit" class="bg-bg-main text-text-muted p-1.5 rounded-lg hover:bg-border-color transition-colors" title="Ghim/Bỏ ghim">
+                                <span class="material-symbols-outlined text-sm">push_pin</span>
+                            </button>
+                        </form>
+                        <form asp-action="ToggleLockPost" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@post.Id" />
+                            <button type="submit" class="bg-bg-main text-text-muted p-1.5 rounded-lg hover:bg-border-color transition-colors" title="Khóa/Mở khóa">
+                                <span class="material-symbols-outlined text-sm">@(post.IsLocked ? "lock_open" : "lock")</span>
+                            </button>
+                        </form>
+                        <form asp-action="DeleteForumPost" method="post" onsubmit="return confirm('Xóa bài viết này?')">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@post.Id" />
+                            <button type="submit" class="bg-red-50 text-red-400 p-1.5 rounded-lg hover:bg-red-100 hover:text-red-600 transition-colors" title="Xóa">
+                                <span class="material-symbols-outlined text-sm">delete</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="py-24 text-center bg-white rounded-xl border-2 border-dashed border-border-color">
+        <span class="material-symbols-outlined text-5xl text-text-muted/30 mb-4 block">forum</span>
+        <p class="text-text-muted font-bold text-sm">Chưa có bài viết nào trên diễn đàn.</p>
+    </div>
+}

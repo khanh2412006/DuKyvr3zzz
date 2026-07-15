@@ -1,0 +1,60 @@
+@model List<Product>
+@{ ViewData["Title"] = "Quản lý sản phẩm"; Layout = "_AdminLayout"; }
+
+<div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+    <h2 class="font-bold text-text-main">Danh sách sản phẩm (@Model.Count)</h2>
+    <a asp-action="CreateProduct" class="bg-accent text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-accent-hover transition-colors flex items-center gap-2">
+        <span class="material-symbols-outlined text-sm">add</span> Thêm sản phẩm
+    </a>
+</div>
+
+<div class="bg-white rounded-xl border border-border-color overflow-hidden">
+    <div class="overflow-x-auto">
+    <table class="w-full text-sm min-w-[640px]">
+        <thead class="bg-bg-main text-[10px] uppercase tracking-widest text-text-muted">
+            <tr>
+                <th class="px-4 py-3 text-left">Ảnh</th>
+                <th class="px-4 py-3 text-left">Tên sản phẩm</th>
+                <th class="px-4 py-3 text-left">Loại</th>
+                <th class="px-4 py-3 text-right">Giá</th>
+                <th class="px-4 py-3 text-center">Nổi bật</th>
+                <th class="px-4 py-3 text-center">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-border-color">
+            @foreach (var p in Model)
+            {
+                <tr class="hover:bg-bg-main/50">
+                    <td class="px-4 py-3">
+                        <div class="w-10 h-10 rounded-lg overflow-hidden bg-bg-main border border-border-color">
+                            <img src="@p.Image" alt="@p.Name" class="w-full h-full object-cover" onerror="this.src='/images/placeholder.png'" />
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 font-bold">@p.Name</td>
+                    <td class="px-4 py-3 text-text-muted text-xs">@p.Type</td>
+                    <td class="px-4 py-3 text-right font-bold text-accent">@p.Price.ToString("N0") ₫</td>
+                    <td class="px-4 py-3 text-center">
+                        @if (p.Featured) { <span class="text-green-500 material-symbols-outlined text-base">star</span> }
+                        else { <span class="text-gray-300 material-symbols-outlined text-base">star</span> }
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        <div class="flex items-center justify-center gap-2">
+                            <a asp-action="EditProduct" asp-route-id="@p.Id"
+                               class="bg-blue-50 text-blue-600 p-1.5 rounded-lg hover:bg-blue-100 transition-colors">
+                                <span class="material-symbols-outlined text-sm">edit</span>
+                            </a>
+                            <form asp-action="DeleteProduct" method="post" onsubmit="return confirm('Xóa sản phẩm này?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="bg-red-50 text-red-500 p-1.5 rounded-lg hover:bg-red-100 transition-colors">
+                                    <span class="material-symbols-outlined text-sm">delete</span>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+</div>

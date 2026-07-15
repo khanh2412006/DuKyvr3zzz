@@ -1,0 +1,140 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    Layout = "_AdminLayout";
+
+    var statusColor = new Dictionary<string, string>
+    {
+        ["Chờ xác nhận"]   = "bg-yellow-100 text-yellow-800",
+        ["Đang giao hàng"] = "bg-blue-100 text-blue-800",
+        ["Đã giao hàng"]   = "bg-green-100 text-green-800",
+        ["Đã huỷ"]         = "bg-red-100 text-red-800"
+    };
+
+    var allStatuses = new[] { "Chờ xác nhận", "Đang giao hàng", "Đã giao hàng", "Đã huỷ" };
+}
+
+<!-- Summary bar -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    @foreach (var status in allStatuses)
+    {
+        var count = Model.Count(o => o.Status == status);
+        var sc    = statusColor.GetValueOrDefault(status, "bg-gray-100 text-gray-800");
+        <div class="bg-white rounded-xl border border-border-color p-4">
+            <p class="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">@status</p>
+            <p class="text-2xl font-extrabold text-text-main">@count</p>
+            <span class="inline-block mt-2 px-2 py-0.5 rounded-full text-[9px] font-bold @sc">@status</span>
+        </div>
+    }
+</div>
+
+<!-- Orders table -->
+<div class="bg-white rounded-xl border border-border-color overflow-hidden">
+    <div class="p-5 border-b border-border-color flex justify-between items-center">
+        <h2 class="font-bold text-text-main">Tất cả đơn hàng (@Model.Count)</h2>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="divide-y divide-border-color">
+            @foreach (var order in Model)
+            {
+                var sc = statusColor.GetValueOrDefault(order.Status, "bg-gray-100 text-gray-800");
+                <div class="p-5">
+                    <!-- Order header -->
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+                        <div class="flex items-center gap-4">
+                            <div>
+                                <span class="font-extrabold text-accent text-sm">#@order.Id</span>
+                                <span class="text-text-muted text-xs ml-2">· @order.Date.ToString("HH:mm dd/MM/yyyy")</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-widest @sc">
+                                @order.Status
+                            </span>
+                        </div>
+                        <!-- Status update form -->
+                        <form asp-action="UpdateOrderStatus" method="post" class="flex flex-wrap items-center gap-2">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@order.Id" />
+                            <select name="status"
+                                    class="bg-bg-main border border-border-color rounded-lg px-3 py-1.5 text-xs outline-none focus:ring-1 focus:ring-accent">
+                                @foreach (var s in allStatuses)
+                                {
+                                    <option value="@s" selected="@(order.Status == s ? "selected" : null)">@s</option>
+                                }
+                            </select>
+                            <button type="submit"
+                                    class="bg-accent text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-accent-hover transition-colors">
+                                Cập nhật
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Customer info -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 text-xs">
+                        <div class="bg-bg-main rounded-lg p-3">
+                            <p class="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">Khách hàng</p>
+                            <p class="font-bold text-text-main">@order.Name</p>
+                            <p class="text-text-muted">@order.Phone</p>
+                        </div>
+                        <div class="bg-bg-main rounded-lg p-3 sm:col-span-2">
+                            <p class="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">Địa chỉ giao hàng</p>
+                            <p class="font-medium text-text-main italic">@order.Address</p>
+                        </div>
+                    </div>
+
+                    <!-- Order details -->
+                    <div class="border border-border-color rounded-xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                        <table class="w-full text-xs min-w-[480px]">
+                            <thead class="bg-bg-main text-[10px] uppercase tracking-widest text-text-muted">
+                                <tr>
+                                    <th class="px-4 py-2 text-left">Sản phẩm</th>
+                                    <th class="px-4 py-2 text-center">SL</th>
+                                    <th class="px-4 py-2 text-right">Đơn giá</th>
+                                    <th class="px-4 py-2 text-right">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-border-color">
+                                @foreach (var od in order.OrderDetails)
+                                {
+                                    <tr>
+                                        <td class="px-4 py-2 flex items-center gap-2">
+                                            <div class="w-7 h-7 rounded bg-bg-main border border-border-color overflow-hidden shrink-0">
+                                                <img src="@od.Product?.Image" alt="@od.Product?.Name"
+                                                     class="w-full h-full object-cover"
+                                                     onerror="this.src='/images/placeholder.png'" />
+                                            </div>
+                                            <span class="font-medium truncate max-w-[160px]">@od.Product?.Name</span>
+                                        </td>
+                                        <td class="px-4 py-2 text-center font-bold">@od.Quantity</td>
+                                        <td class="px-4 py-2 text-right text-text-muted">@od.Price.ToString("N0") ₫</td>
+                                        <td class="px-4 py-2 text-right font-bold">@((od.Price * od.Quantity).ToString("N0")) ₫</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="bg-bg-main border-t border-border-color">
+                                <tr>
+                                    <td colspan="3" class="px-4 py-2 text-right font-extrabold text-text-main uppercase tracking-widest text-[10px]">
+                                        Tổng thanh toán
+                                    </td>
+                                    <td class="px-4 py-2 text-right font-extrabold text-accent text-sm">
+                                        @order.Total.ToString("N0") ₫
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="py-20 text-center">
+            <span class="material-symbols-outlined text-4xl text-text-muted/30 mb-3 block">receipt_long</span>
+            <p class="text-text-muted font-bold text-sm">Chưa có đơn hàng nào.</p>
+        </div>
+    }
+</div>

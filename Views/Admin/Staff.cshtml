@@ -1,0 +1,54 @@
+@model List<Staff>
+@{ ViewData["Title"] = "Quản lý nhân viên"; Layout = "_AdminLayout"; }
+
+<div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+    <h2 class="font-bold text-text-main">Nhân viên (@Model.Count)</h2>
+    <a asp-action="CreateStaff" class="bg-accent text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-accent-hover transition-colors flex items-center gap-2">
+        <span class="material-symbols-outlined text-sm">person_add</span> Thêm nhân viên
+    </a>
+</div>
+
+<div class="bg-white rounded-xl border border-border-color overflow-hidden">
+    <div class="overflow-x-auto">
+    <table class="w-full text-sm min-w-[640px]">
+        <thead class="bg-bg-main text-[10px] uppercase tracking-widest text-text-muted">
+            <tr>
+                <th class="px-4 py-3 text-left">Mã</th>
+                <th class="px-4 py-3 text-left">Họ tên</th>
+                <th class="px-4 py-3 text-left">Chức vụ</th>
+                <th class="px-4 py-3 text-left">Ca làm</th>
+                <th class="px-4 py-3 text-left">SĐT</th>
+                <th class="px-4 py-3 text-right">Lương</th>
+                <th class="px-4 py-3 text-center">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-border-color">
+            @foreach (var s in Model)
+            {
+                <tr class="hover:bg-bg-main/50">
+                    <td class="px-4 py-3 font-bold text-accent">#@s.Id</td>
+                    <td class="px-4 py-3 font-bold">@s.Name</td>
+                    <td class="px-4 py-3 text-text-muted text-xs">@s.Position</td>
+                    <td class="px-4 py-3 text-xs">@s.Shift</td>
+                    <td class="px-4 py-3 text-xs text-text-muted">@s.Phone</td>
+                    <td class="px-4 py-3 text-right font-bold">@s.Salary.ToString("N0") ₫</td>
+                    <td class="px-4 py-3 text-center">
+                        <div class="flex items-center justify-center gap-2">
+                            <a asp-action="EditStaff" asp-route-id="@s.Id" class="bg-blue-50 text-blue-600 p-1.5 rounded-lg hover:bg-blue-100">
+                                <span class="material-symbols-outlined text-sm">edit</span>
+                            </a>
+                            <form asp-action="DeleteStaff" method="post" onsubmit="return confirm('Xóa nhân viên này?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@s.Id" />
+                                <button type="submit" class="bg-red-50 text-red-500 p-1.5 rounded-lg hover:bg-red-100">
+                                    <span class="material-symbols-outlined text-sm">delete</span>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Lỗi";
+    Layout = "_Layout";
+}
+
+<div class="flex flex-col items-center justify-center py-24 text-center">
+    <span class="material-symbols-outlined text-6xl text-danger-main/30 mb-6 block">error</span>
+    <h1 class="text-2xl font-extrabold text-text-main mb-3">Đã xảy ra lỗi</h1>
+    <p class="text-text-muted text-sm mb-8 max-w-sm">
+        Trang bạn yêu cầu không tìm thấy hoặc đã xảy ra lỗi trong quá trình xử lý.
+        Vui lòng thử lại hoặc quay về trang chủ.
+    </p>
+    <a asp-controller="Home" asp-action="Index"
+       class="bg-accent text-white px-6 py-3 rounded-xl font-bold text-xs shadow-lg hover:bg-accent-hover transition-all uppercase tracking-widest">
+        Về trang chủ
+    </a>
+</div>

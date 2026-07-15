@@ -1,0 +1,30 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLower();
+    var user    = ViewBag.CurrentUser as DuKyWeb.Models.User;
+
+    var links = new List<(string Controller, string Text, string Icon)>
+    {
+        ("home",     "Cửa hàng",  "storefront"),
+        ("products", "Sản phẩm",  "grid_view"),
+        ("forum",    "Diễn đàn",  "forum"),
+        ("news",     "Tin tức",   "feed"),
+        ("cart",     "Giỏ hàng",  "shopping_cart"),
+        ("contact",  "Liên hệ",   "contact_support"),
+    };
+
+    if (user != null)
+        links.Insert(5, ("orders", "Đơn hàng", "receipt_long"));
+
+    if (user?.Role == "admin")
+        links.Insert(6, ("admin", "Quản trị", "dashboard"));
+}
+
+@foreach (var link in links)
+{
+    var isActive = current == link.Controller;
+    <a asp-controller="@link.Controller" asp-action="Index"
+       class="nav-item flex items-center gap-3 px-6 py-3 text-sm font-medium transition-all @(isActive ? "bg-white/10 text-white border-l-4 border-accent" : "text-gray-400 hover:bg-white/5 hover:text-white")">
+        <span class="material-symbols-outlined text-lg">@link.Icon</span>
+        @link.Text
+    </a>
+}

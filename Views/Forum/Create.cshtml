@@ -1,0 +1,29 @@
+@model ForumPost
+@{ ViewData["Title"] = "Đăng bài mới"; }
+
+<div class="max-w-2xl mx-auto bg-white rounded-xl border border-border-color p-8 shadow-sm">
+    <h2 class="font-bold text-text-main mb-6">Đăng bài mới</h2>
+
+    <form asp-controller="Forum" asp-action="Create" method="post" class="space-y-5">
+        @Html.AntiForgeryToken()
+
+        <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Tiêu đề</label>
+            <input asp-for="Title" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent" placeholder="Nhập tiêu đề bài viết..." />
+            <span asp-validation-for="Title" class="text-xs text-red-500"></span>
+        </div>
+
+        <div class="space-y-1.5">
+            <label class="text-[10px] font-bold text-text-muted uppercase tracking-widest">Nội dung</label>
+            <textarea asp-for="Content" rows="8" class="w-full bg-bg-main border border-border-color rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent" placeholder="Chia sẻ nội dung bài viết..."></textarea>
+            <span asp-validation-for="Content" class="text-xs text-red-500"></span>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+            <a asp-controller="Forum" asp-action="Index" class="flex-1 bg-bg-main text-text-main py-2.5 rounded-lg font-bold text-xs uppercase tracking-widest border border-border-color text-center">Hủy</a>
+            <button type="submit" class="flex-1 bg-accent text-white py-2.5 rounded-lg font-bold text-xs shadow-md hover:bg-accent-hover transition-all uppercase tracking-widest">
+                Đăng bài
+            </button>
+        </div>
+    </form>
+</div>

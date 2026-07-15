@@ -1,0 +1,77 @@
+@model List<Order>
+@{ ViewData["Title"] = "Đơn hàng của tôi"; }
+
+<h1 class="text-2xl font-bold text-text-main mb-8">Lịch sử đơn hàng</h1>
+
+@{
+    var statusColor = new Dictionary<string, string>
+    {
+        ["Chờ xác nhận"]  = "bg-yellow-100 text-yellow-800",
+        ["Đang giao hàng"] = "bg-blue-100 text-blue-800",
+        ["Đã giao hàng"]  = "bg-green-100 text-green-800",
+        ["Đã huỷ"]        = "bg-red-100 text-red-800"
+    };
+}
+
+@if (Model.Any())
+{
+    <div class="space-y-6">
+        @foreach (var order in Model)
+        {
+            var sc = statusColor.GetValueOrDefault(order.Status, "bg-gray-100 text-gray-800");
+            <div class="bg-white rounded-2xl border border-border-color overflow-hidden shadow-sm">
+                <div class="p-5 border-b border-border-color flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h3 class="font-extrabold text-text-main">Đơn hàng #@order.Id</h3>
+                        <p class="text-[10px] text-text-muted uppercase tracking-widest mt-0.5">
+                            @order.Date.ToString("HH:mm – dd/MM/yyyy")
+                        </p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest @sc">
+                        @order.Status
+                    </span>
+                </div>
+                <div class="p-5 space-y-3">
+                    @foreach (var od in order.OrderDetails)
+                    {
+                        <div class="flex justify-between items-center gap-4">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 bg-bg-main rounded-lg overflow-hidden border border-border-color shrink-0">
+                                    <img src="@od.Product?.Image" alt="@od.Product?.Name" class="w-full h-full object-cover"
+                                         onerror="this.src='/images/placeholder.png'" />
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-text-main truncate">@od.Product?.Name</p>
+                                    <p class="text-[10px] text-text-muted">SL: @od.Quantity × @od.Price.ToString("N0") ₫</p>
+                                </div>
+                            </div>
+                            <p class="text-sm font-bold text-text-main shrink-0">@((od.Price * od.Quantity).ToString("N0")) ₫</p>
+                        </div>
+                    }
+                </div>
+                <div class="px-5 pb-5 border-t border-border-color pt-4 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+                    <div>
+                        <p class="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">Địa chỉ giao hàng</p>
+                        <p class="text-xs text-text-main italic">@order.Address</p>
+                        <p class="text-[10px] text-text-muted mt-1">SĐT: @order.Phone</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">Tổng thanh toán</p>
+                        <p class="text-2xl font-black text-accent">@order.Total.ToString("N0") ₫</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="text-center py-20 bg-white rounded-xl border-2 border-dashed border-border-color">
+        <span class="material-symbols-outlined text-4xl text-text-muted/30 mb-4 block">history</span>
+        <p class="text-text-muted font-bold text-sm mb-4">Bạn chưa có đơn hàng nào</p>
+        <a asp-controller="Products" asp-action="Index"
+           class="bg-accent text-white px-6 py-2 rounded-lg text-xs font-bold shadow-md hover:bg-accent-hover transition-all inline-block">
+            Mua sắm ngay
+        </a>
+    </div>
+}
